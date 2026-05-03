@@ -10,4 +10,8 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['pdfjs-dist'],
   },
+  define: {
+    // Necessário para compatibilidade com alguns pacotes OTel que referenciam process.env
+    'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV ?? 'production'),
+  },
 });

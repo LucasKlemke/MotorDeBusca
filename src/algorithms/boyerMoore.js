@@ -7,7 +7,7 @@ function buildBadCharTable(pattern) {
   const table = {};
   const m = pattern.length;
   for (let i = 0; i < m; i++) {
-    table[pattern[i]] = i; // mantém a última ocorrência de cada char
+    table[pattern[i]] = i;
   }
   return table;
 }
@@ -23,23 +23,19 @@ export function search(text, pattern) {
   }
 
   const badChar = buildBadCharTable(pattern);
-  let shift = 0; // deslocamento atual da janela do padrão sobre o texto
+  let shift = 0;
 
   while (shift <= n - m) {
-    let j = m - 1; // começa pela direita do padrão
+    let j = m - 1;
 
-    // Move j para a esquerda enquanto os chars coincidem
     while (j >= 0 && pattern[j] === text[shift + j]) {
       j--;
     }
 
     if (j < 0) {
-      // Match completo: registra posição e avança 1 para capturar ocorrências sobrepostas
       positions.push(shift);
       shift += 1;
     } else {
-      // Mismatch: heurística do mau caractere — alinha o padrão com a
-      // última ocorrência do char problemático, ou avança 1 se isso seria regressão
       const lastOccurrence = badChar[text[shift + j]] ?? -1;
       shift += Math.max(1, j - lastOccurrence);
     }

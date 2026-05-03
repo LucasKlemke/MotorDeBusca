@@ -1,7 +1,9 @@
 import { useState, useCallback } from 'react';
+import { toast } from 'sonner';
 import { ALGORITHMS, runSearch } from '../algorithms/index.js';
 import { normalizeForSearch } from '../utils/textNormalizer.js';
 import { parsePDF } from '../services/pdfParser.js';
+import { instrumentFileLoad, instrumentSearch } from '../telemetry/instrumentation.js';
 
 export function useSearch() {
   const [text, setText] = useState('');
@@ -17,20 +19,20 @@ export function useSearch() {
     setError(null);
     setResult(null);
     try {
-      let content;
-      if (file.type === 'application/pdf') {
-        content = await parsePDF(file);
-        if (!content) {
-          setError('Não foi possível extrair texto do PDF. Verifique se é um PDF baseado em texto (não escaneado).');
-          return;
+      const content = await instrumentFileLoad(file.name, async () => {
+        if (file.type === 'application/pdf') {
+          const parsed = await parsePDF(file);
+          if (!parsed) throw new Error('Não foi possível extrair texto do PDF. Verifique se é um PDF baseado em texto (não escaneado).');
+          return parsed;
         }
-      } else {
-        content = await file.text();
-      }
+        return file.text();
+      });
       setText(content);
       setFileName(file.name);
     } catch (err) {
-      setError(`Erro ao carregar arquivo: ${err.message}`);
+      setError(err.message.startsWith('Não foi possível')
+        ? err.message
+        : `Erro ao carregar arquivo: ${err.message}`);
     }
   }, []);
 
@@ -46,16 +48,31 @@ export function useSearch() {
     if (!text || !pattern.trim()) return;
     setIsSearching(true);
     setError(null);
-
-    // queueMicrotask garante que o estado "Pesquisando..." seja renderizado
-    // antes do algoritmo síncrono bloquear a thread
     queueMicrotask(() => {
       try {
         const { normalizedText, normalizedPattern } = normalizeForSearch(text, pattern, caseSensitive);
-        const searchResult = runSearch(selectedAlgorithm, normalizedText, normalizedPattern);
+        const searchResult = instrumentSearch(
+          selectedAlgorithm,
+          normalizedText,
+          normalizedPattern,
+          (t, p) => runSearch(selectedAlgorithm, t, p),
+        );
         setResult(searchResult);
+
+        const label = ALGORITHMS[selectedAlgorithm]?.label ?? selectedAlgorithm;
+        const time = searchResult.executionTime.toFixed(2);
+        if (searchResult.found) {
+          toast.success(`${searchResult.occurrences} ocorrência(s) encontrada(s)`, {
+            description: `${label} · ${time} ms`,
+          });
+        } else {
+          toast.error('Nenhuma ocorrência encontrada', {
+            description: `${label} · ${time} ms`,
+          });
+        }
       } catch (err) {
         setError(`Erro durante a busca: ${err.message}`);
+        toast.error('Erro durante a busca', { description: err.message });
       } finally {
         setIsSearching(false);
       }

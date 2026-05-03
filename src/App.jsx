@@ -1,3 +1,4 @@
+import { Toaster } from 'sonner';
 import { useSearch } from './hooks/useSearch.js';
 import { FileUploader } from './components/FileUploader.jsx';
 import { AlgorithmSelector } from './components/AlgorithmSelector.jsx';
@@ -41,8 +42,6 @@ export default function App() {
 
       <main className="max-w-6xl mx-auto px-4 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-[400px_1fr] gap-6">
-
-          {/* Painel de controles */}
           <aside>
             <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
               <FileUploader
@@ -72,7 +71,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Info sobre o Strategy Pattern */}
             <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-xl">
               <p className="text-xs font-semibold text-amber-800 mb-1">Arquitetura: Strategy Pattern</p>
               <p className="text-xs text-amber-700">
@@ -82,8 +80,6 @@ export default function App() {
               </p>
             </div>
           </aside>
-
-          {/* Painel de resultados */}
           <section className="bg-white rounded-xl shadow-sm border border-slate-200 p-5 min-h-80">
             <h2 className="text-sm font-semibold text-slate-700 mb-4 flex items-center gap-2">
               <span className="flex items-center justify-center w-5 h-5 bg-slate-700 text-white text-xs rounded-full font-bold">5</span>
@@ -98,6 +94,7 @@ export default function App() {
 
         </div>
       </main>
+      <Toaster position="bottom-right" richColors />
     </div>
   );
 }

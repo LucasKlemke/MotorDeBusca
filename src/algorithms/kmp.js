@@ -5,7 +5,7 @@
 function buildFailureTable(pattern) {
   const m = pattern.length;
   const table = new Array(m).fill(0);
-  let len = 0; // tamanho do maior prefixo-sufixo até i-1
+  let len = 0;
   let i = 1;
 
   while (i < m) {
@@ -15,7 +15,6 @@ function buildFailureTable(pattern) {
       i++;
     } else {
       if (len !== 0) {
-        // Tenta prefixo mais curto (não avança i)
         len = table[len - 1];
       } else {
         table[i] = 0;
@@ -38,8 +37,8 @@ export function search(text, pattern) {
   }
 
   const table = buildFailureTable(pattern);
-  let i = 0; // índice no texto
-  let j = 0; // índice no padrão
+  let i = 0;
+  let j = 0;
 
   while (i < n) {
     if (text[i] === pattern[j]) {
@@ -48,10 +47,10 @@ export function search(text, pattern) {
     }
     if (j === m) {
       positions.push(i - j);
-      j = table[j - 1]; // continua buscando ocorrências sobrepostas
+      j = table[j - 1];
     } else if (i < n && text[i] !== pattern[j]) {
       if (j !== 0) {
-        j = table[j - 1]; // reutiliza prefixo já casado
+        j = table[j - 1];
       } else {
         i++;
       }
